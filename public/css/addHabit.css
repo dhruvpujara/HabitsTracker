@@ -252,6 +252,76 @@ body {
     font-size: 24px;
 }
 
+/* ========== ALTERNATIVE DROPDOWN (SELECT) STYLING ========== */
+.select-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* The select itself - match form-input styling and prevent overflow */
+.form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 48px 16px 16px;
+    /* Extra right padding for custom arrow */
+    background-color: #ffffff;
+    border: 1px solid #bfc8c8;
+    border-radius: 12px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #191c1c;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    /* Ensures long text doesn't overflow horizontally on mobile */
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: #306363;
+    box-shadow: 0 0 0 2px #306363;
+}
+
+.form-select:hover {
+    border-color: #306363;
+}
+
+.form-select option {
+    font-family: 'Manrope', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: #191c1c;
+    background-color: #ffffff;
+    padding: 12px;
+    max-width: 100%;
+    white-space: normal;
+    /* Allows text to wrap in some desktop browsers */
+}
+
+.select-arrow {
+    right: 16px;
+    pointer-events: none;
+    color: #bfc8c8;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.select-wrapper:hover .select-arrow,
+.select-wrapper:focus-within .select-arrow {
+    color: #306363;
+}
+
+.select-arrow .material-symbols-outlined {
+    font-size: 24px;
+}
+
 /* ---------- Frequency Buttons ---------- */
 .frequency-group {
     display: flex;
@@ -613,42 +683,7 @@ body {
     transition: color 0.2s ease;
 }
 
-/* For smaller screens */
-@media (max-width: 640px) {
-    .unit-group {
-        padding: 12px;
-        gap: 8px;
-    }
-
-    .unit-option {
-        padding: 6px 12px;
-        font-size: 13px;
-    }
-
-    .unit-option input[type="radio"] {
-        width: 16px;
-        height: 16px;
-    }
-}
-
 /* ---------- Target Input ---------- */
-.measurable-section {
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Target input specific styles */
 #targetSection .input-wrapper .form-input {
     font-weight: 600;
     font-size: 20px;
@@ -671,110 +706,6 @@ body {
 .helper-text.highlight {
     color: #306363;
     font-weight: 500;
-}
-
-/* Unit Group (existing styles - keep as is) */
-.unit-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    background-color: #f8f9f9;
-    padding: 16px;
-    border-radius: 12px;
-    border: 1px solid #dde4e4;
-}
-
-.unit-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    padding: 8px 16px;
-    border-radius: 8px;
-    background-color: #ffffff;
-    border: 2px solid #e7e8e8;
-    transition: all 0.2s ease;
-    font-family: 'Manrope', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    color: #191c1c;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
-.unit-option:hover {
-    border-color: #bfc8c8;
-    background-color: #f3f4f4;
-}
-
-.unit-option input[type="radio"] {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 18px;
-    height: 18px;
-    border: 2px solid #bfc8c8;
-    border-radius: 50%;
-    outline: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    position: relative;
-    flex-shrink: 0;
-}
-
-.unit-option input[type="radio"]:checked {
-    border-color: #306363;
-    background-color: #306363;
-}
-
-.unit-option input[type="radio"]:checked::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 6px;
-    height: 6px;
-    background-color: #ffffff;
-    border-radius: 50%;
-}
-
-.unit-option input[type="radio"]:checked+.unit-label {
-    color: #306363;
-}
-
-.unit-option:has(input[type="radio"]:checked) {
-    border-color: #306363;
-    background-color: #ecfffe;
-}
-
-.unit-label {
-    transition: color 0.2s ease;
-}
-
-/* For smaller screens */
-@media (max-width: 640px) {
-    .unit-group {
-        padding: 12px;
-        gap: 8px;
-    }
-
-    .unit-option {
-        padding: 6px 12px;
-        font-size: 13px;
-    }
-
-    .unit-option input[type="radio"] {
-        width: 16px;
-        height: 16px;
-    }
-
-    #targetSection .input-wrapper .form-input {
-        font-size: 18px;
-    }
-
-    .helper-text {
-        font-size: 12px;
-    }
 }
 
 /* ---------- Submit Button ---------- */
@@ -908,5 +839,41 @@ body {
 
     .icon-item .icon-name {
         font-size: 0.75rem;
+    }
+
+    .unit-group {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .unit-option {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+
+    .unit-option input[type="radio"] {
+        width: 16px;
+        height: 16px;
+    }
+
+    #targetSection .input-wrapper .form-input {
+        font-size: 18px;
+    }
+
+    .helper-text {
+        font-size: 12px;
+    }
+
+    /* Mobile-specific select fixes */
+    .form-select {
+        font-size: 16px;
+        /* Prevents auto-zoom on iOS */
+        padding: 14px 44px 14px 14px;
+        max-width: 100%;
+    }
+
+    .form-select option {
+        font-size: 14px;
+        padding: 8px;
     }
 }

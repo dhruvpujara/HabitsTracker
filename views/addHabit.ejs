@@ -77,6 +77,30 @@
                 </div>
             </section>
 
+            <!-- ========== ALTERNATIVE DROPDOWN ========== -->
+            <section class="form-section">
+                <label class="section-label" for="alternative">Alternative</label>
+                <div class="input-wrapper select-wrapper">
+                    <!-- Name is alternativeHabit, None has empty value so it won't be submitted -->
+                    <select class="form-input form-select" id="alternative" name="alternativeHabit">
+                        <option value="" selected>None</option>
+                        <% if (typeof habitArray !=='undefined' && habitArray.length> 0) { %>
+                            <% habitArray.forEach(function(name) { %>
+                                <% if (name && name !=='None' ) { %>
+                                    <option value="<%= name %>">
+                                        <%= name %>
+                                    </option>
+                                    <% } %>
+                                        <% }); %>
+                                            <% } %>
+                    </select>
+                    <div class="input-icon select-arrow">
+                        <span class="material-symbols-outlined">expand_more</span>
+                    </div>
+                </div>
+                <p class="helper-text">Select a habit to link as an alternative (optional).</p>
+            </section>
+
             <!-- Frequency -->
             <section class="form-section">
                 <label class="section-label">Frequency</label>
@@ -380,14 +404,20 @@
         }
 
         // Form submission
-        document.getElementById('habit-form').addEventListener('submit', function (e) {
-            const btn = this.querySelector('.btn-submit');
-            btn.textContent = 'Creating...';
-            btn.classList.add('loading');
-        });
-
-        // Check for success message
         document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('habit-form').addEventListener('submit', function (e) {
+                // If the alternative dropdown is empty (None), disable it so it's not submitted
+                const altDropdown = document.getElementById('alternative');
+                if (altDropdown.value === '') {
+                    altDropdown.disabled = true;
+                }
+
+                const btn = this.querySelector('.btn-submit');
+                btn.textContent = 'Creating...';
+                btn.classList.add('loading');
+            });
+
+            // Check for success message
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('success') === 'true') {
                 alert('Habit successfully created!');

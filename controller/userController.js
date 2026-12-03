@@ -1,56 +1,31 @@
 const User = require('../model/userModel');
-const Habbit = require('../model/habbit');
+const HabitFunctions = require("../functionClasses/habitFunctions");
+const HelperFunctions = require("../functionClasses/helperFunctions")
+const { Habbit1, Habbit2 } = require('../model/habbit');
+
+const habitFunctions = new HabitFunctions();
+const helperFunctions = new HelperFunctions();
 
 
 module.exports.getHabits = async (req, res) => {
+
     let totalHabits = 0;
     let totalCompletionScore = 0;
-    const date = new Date().toISOString().split('T')[0];
-    const user = await User.findById(req.user.userId);
+    const userId = req.user.userId;
+    const user = await User.findById(userId);
     const habits = user.habbits;
     let habitsData = [];
     let consistencyMessage = null;
 
     for (habit of habits) {
-        foundData = await Habbit.findById(habit)
-        habitsData.push(foundData)
+        const foundData = await habitFunctions.findHabitFunction(habit)
+        habitsData.push(foundData);
     }
 
-
-    const checkStatusAndUpdate = async (habit) => {
-        const habitFound = await Habbit.findById(habit);
-
-        if (habitFound.habitType == "yes or no") {
-            if (habitFound.completedDates.includes(date)) {
-                habitFound.isCompletedToday = true;
-                totalCompletionScore += 100; // Fully completed = 100%
-                await habitFound.save();
-            } else {
-                habitFound.isCompletedToday = false;
-                totalCompletionScore += 0; // Not completed = 0%
-                await habitFound.save();
-            }
-        } else {
-            // Calculate raw percentage
-            let rawPercentage = habitFound.target > 0
-                ? ((habitFound.achievedTarget / habitFound.target) * 100)
-                : 0;
-
-            // CAP THE PERCENTAGE AT 100% - THIS IS THE KEY CHANGE!
-            let cappedPercentage = Math.min(rawPercentage, 100);
-
-            // Store the capped percentage
-            habitFound.todaysPercentage = rawPercentage
-            await habitFound.save();
-
-            // Add this habit's capped percentage to the total score
-            totalCompletionScore += cappedPercentage;
-        }
-    }
-
-    for (const habit of habits) {
+    for (habit of habits) {
         totalHabits++;
-        await checkStatusAndUpdate(habit);
+        const recTotalScore = await habitFunctions.checkStatusAndUpdate(habit);
+        totalCompletionScore += recTotalScore;
     }
 
     // Calculate overall percentage
@@ -97,10 +72,26 @@ module.exports.getHome = async (req, res) => {
         const user = await User.findById(userId);
 
         for (let i = 0; i < user.habbits.length; i++) {
+
             const habitId = user.habbits[i];
-            const habit = await Habbit.findById(habitId);
-            habits.push(habit);
+            let habit = await habitFunctions.findHabitFunction(habitId)
+
+            if (habit) {
+                habits.push(habit);
+            } else {
+                console.log("Habit not found:", habitId);
+            }
         }
+
+        // for (let i = 0; i < user.habbits.length; i++) {
+
+        //     const habitId = user.habbits[i];
+
+        //     // checks and marks whether the habit is completed for today or not
+        //     let abcd = await habitFunctions.calculateTarget(habitId)
+        //     console.log(`${abcd}`)
+
+        // }
 
         res.render('home', { user, habits });
 
@@ -109,8 +100,18 @@ module.exports.getHome = async (req, res) => {
     }
 }
 
-module.exports.getAddHabit = (req, res) => {
-    res.render('addHabit');
+module.exports.getAddHabit = async (req, res) => {
+    const userId = req.user.userId
+    const user = await User.findById(userId);
+    const habits = user.habbits;
+    let habitArray = [];
+    for (habit of habits) {
+        const foundHabit = await habitFunctions.findHabitFunction(habit);
+        const name = foundHabit.habitName;
+        habitArray.push(name);
+    }
+
+    res.render('addHabit', { habitArray: habitArray });
 }
 
 

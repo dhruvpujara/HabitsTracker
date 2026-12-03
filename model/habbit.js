@@ -15,9 +15,49 @@ const habbitSchema = new mongoose.Schema({
         default: false,
         required: true
     },
+    alternative: {
+        type: [String],
+        default: []
+    },
     frequency: {
         type: String,
         required: true
+    },
+    habitQuestion: {
+        type: String,
+        required: true
+    },
+    icon: {
+        type: String,
+        default: 'check_circle' // Default icon
+    },
+    iconColor: {
+        type: String,
+        default: '#6366f1' // Default color
+    },
+    completedDates: {
+        type: [String],
+        default: []
+    }
+});
+
+const percentageHabitSchema = new mongoose.Schema({
+    habitName: {
+        type: String,
+        required: true
+    }, habitType: {
+        type: String,
+        required: true,
+        enum: ['yes or no', 'measurable']
+    }, isCompletedToday: {
+        type: Boolean,
+        default: false,
+        required: true
+    },
+    frequency: {
+        type: String,
+        required: true,
+        enum: ['Daily', 'Weekly', 'Monthly']
     },
     measurementUnit: {
         type: String,
@@ -25,6 +65,10 @@ const habbitSchema = new mongoose.Schema({
     },
     target: {
         type: Number
+    },
+    alternative: {
+        type: [String],
+        default: []
     },
     achievedTarget: {
         type: Number
@@ -45,9 +89,15 @@ const habbitSchema = new mongoose.Schema({
         default: '#6366f1' // Default color
     },
     completedDates: {
-        type: [String],
-        default: []
+        type: mongoose.Schema.Types.Mixed,
+        default: {}
     }
-});
+})
 
-module.exports = mongoose.model('Habbit', habbitSchema);
+const Habbit1 = mongoose.model('Habbit1', habbitSchema);
+const Habbit2 = mongoose.model('Habbit2', percentageHabitSchema);
+
+module.exports = {
+    Habbit1,
+    Habbit2
+};
