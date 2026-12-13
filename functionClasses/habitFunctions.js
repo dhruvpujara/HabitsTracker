@@ -130,7 +130,7 @@ class habitFunctions {
         switch (habitFound.frequency) {
             case "daily":
                 await includesDayOrNot(today);
-                totalCompletionScore = await includesDayOrNot ? 100 : 0;
+                totalCompletionScore = (await includesDayOrNot(today)) ? 100 : 0;
                 break;
 
             case "weekly":
