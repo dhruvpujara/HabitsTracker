@@ -10,6 +10,10 @@ const habbitSchema = new mongoose.Schema({
         required: true,
         enum: ['yes or no', 'measurable']
     },
+    target: {
+        type: Number,
+        default: 3
+    },
     isCompletedToday: {
         type: Boolean,
         default: false,
@@ -57,7 +61,7 @@ const percentageHabitSchema = new mongoose.Schema({
     frequency: {
         type: String,
         required: true,
-        enum: ['Daily', 'Weekly', 'Monthly']
+        enum: ['daily', 'weekly', 'monthly']
     },
     measurementUnit: {
         type: String,
@@ -94,10 +98,60 @@ const percentageHabitSchema = new mongoose.Schema({
     }
 })
 
-const Habbit1 = mongoose.model('Habbit1', habbitSchema);
-const Habbit2 = mongoose.model('Habbit2', percentageHabitSchema);
+const finalHabitSchema = new mongoose.Schema({
+    habitName: {
+        type: String,
+        required: true
+    },
+    habitType: {
+        type: String,
+        required: true,
+        enum: ['yes or no', 'measurable']
+    },
+    habitQuestion: {
+        type: String,
+        required: true
+    },
+    measurementUnit: {
+        type: String,
+        enum: ['hours', 'minutes', 'litres', 'kgs', 'Numbers']
+    },
+    frequency: {
+        type: String,
+        required: true,
+        enum: ['daily', 'weekly', 'monthly']
+    },
+    icon: {
+        type: String,
+        default: 'check_circle' // Default icon
+    },
+    iconColor: {
+        type: String,
+        default: '#6366f1' // Default color
+    },
+    target: {
+        type: Number,
+        default: 3
+    },
+    achievedTarget: {
+        type: Number
+    },
+    todaysPercentage: {
+        type: Number
+    },
+    isCompletedToday: {
+        type: Boolean,
+        default: false,
+        required: true
+    },
+    completedDates: {
+        type: [String],
+        default: []
+    },
+    alternative: {
+        type: [String],
+        default: []
+    },
+});
 
-module.exports = {
-    Habbit1,
-    Habbit2
-};
+module.exports = mongoose.model('Habit', finalHabitSchema);

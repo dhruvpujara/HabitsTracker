@@ -1,7 +1,6 @@
 const User = require('../model/userModel');
 const HabitFunctions = require("../functionClasses/habitFunctions");
 const HelperFunctions = require("../functionClasses/helperFunctions")
-const { Habbit1, Habbit2 } = require('../model/habbit');
 
 const habitFunctions = new HabitFunctions();
 const helperFunctions = new HelperFunctions();
@@ -24,7 +23,7 @@ module.exports.getHabits = async (req, res) => {
 
     for (habit of habits) {
         totalHabits++;
-        const recTotalScore = await habitFunctions.checkStatusAndUpdate(habit);
+        const recTotalScore = await habitFunctions.trialfunction(habit);
         totalCompletionScore += recTotalScore;
     }
 

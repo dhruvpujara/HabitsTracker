@@ -77,8 +77,43 @@
                 </div>
             </section>
 
-            <!-- ========== ALTERNATIVE DROPDOWN ========== -->
-            <section class="form-section">
+            <!-- ========== TARGET INPUT (Always visible) ========== -->
+            <section class="form-section" id="targetSection">
+                <label class="section-label" for="habit-target">Target Value</label>
+                <div class="input-wrapper">
+                    <input class="form-input" id="habit-target" type="number" name="target" placeholder="e.g., 1, 2, 30"
+                        step="any" min="0" />
+                    <div class="input-icon">
+                        <span class="material-symbols-outlined">target</span>
+                    </div>
+                </div>
+                <p class="helper-text" id="targetHelper">Set your goal. e.g., 1 for completed, 2 hours for measurable
+                </p>
+            </section>
+
+            <!-- ========== FREQUENCY (Always visible) ========== -->
+            <section class="form-section" id="frequencySection">
+                <label class="section-label">Frequency</label>
+                <div class="frequency-group">
+                    <button class="freq-btn active" onclick="selectFrequency(this)" type="button"
+                        data-value="daily">Daily</button>
+                    <button class="freq-btn" onclick="selectFrequency(this)" type="button"
+                        data-value="weekly">Weekly</button>
+                    <button class="freq-btn" onclick="selectFrequency(this)" type="button"
+                        data-value="monthly">Monthly</button>
+                    <button class="freq-btn" onclick="selectFrequency(this)" type="button" data-value="custom">
+                        <span class="freq-custom">
+                            <span class="material-symbols-outlined">calendar_today</span>
+                            Custom
+                        </span>
+                    </button>
+                </div>
+                <!-- Hidden input for frequency -->
+                <input type="hidden" name="frequency" id="frequency" value="daily">
+            </section>
+
+            <!-- ========== ALTERNATIVE (Only visible for Measurable) ========== -->
+            <section class="form-section" id="alternativeSection">
                 <label class="section-label" for="alternative">Alternative</label>
                 <div class="input-wrapper select-wrapper">
                     <!-- Name is alternativeHabit, None has empty value so it won't be submitted -->
@@ -99,27 +134,6 @@
                     </div>
                 </div>
                 <p class="helper-text">Select a habit to link as an alternative (optional).</p>
-            </section>
-
-            <!-- Frequency -->
-            <section class="form-section">
-                <label class="section-label">Frequency</label>
-                <div class="frequency-group">
-                    <button class="freq-btn active" onclick="selectFrequency(this)" type="button"
-                        data-value="daily">Daily</button>
-                    <button class="freq-btn" onclick="selectFrequency(this)" type="button"
-                        data-value="weekly">Weekly</button>
-                    <button class="freq-btn" onclick="selectFrequency(this)" type="button"
-                        data-value="monthly">Monthly</button>
-                    <button class="freq-btn" onclick="selectFrequency(this)" type="button" data-value="custom">
-                        <span class="freq-custom">
-                            <span class="material-symbols-outlined">calendar_today</span>
-                            Custom
-                        </span>
-                    </button>
-                </div>
-                <!-- Hidden input for frequency -->
-                <input type="hidden" name="frequency" id="frequency" value="daily">
             </section>
 
             <!-- ========== MEASURABLE UNIT SELECTOR (Hidden by default) ========== -->
@@ -151,20 +165,6 @@
                         <span class="unit-label">Custom</span>
                     </label>
                 </div>
-            </section>
-
-            <!-- ========== TARGET INPUT (Hidden by default) ========== -->
-            <section class="form-section measurable-section" id="targetSection" style="display: none;">
-                <label class="section-label" for="habit-target">Target Value</label>
-                <div class="input-wrapper">
-                    <input class="form-input" id="habit-target" type="number" name="target"
-                        placeholder="e.g., 2, 30, 100" step="any" min="0" />
-                    <div class="input-icon">
-                        <span class="material-symbols-outlined">target</span>
-                    </div>
-                </div>
-                <p class="helper-text" id="targetHelper">Set your daily/weekly goal. e.g., 2 hours, 30 minutes, 100
-                    pages</p>
             </section>
 
             <!-- ========== ICON SELECTION - DROPDOWN STYLE ========== -->
@@ -322,13 +322,15 @@
             }
         });
 
-        // Select habit type
+        // Select habit type with conditional field visibility
         function selectType(type) {
             const measurable = document.getElementById('type-measurable');
             const yesno = document.getElementById('type-yesno');
             const measurableSection = document.getElementById('measurableSection');
-            const targetSection = document.getElementById('targetSection');
+            const alternativeSection = document.getElementById('alternativeSection');
+            const alternativeSelect = document.getElementById('alternative');
             const targetInput = document.getElementById('habit-target');
+            const targetHelper = document.getElementById('targetHelper');
 
             measurable.classList.remove('active');
             yesno.classList.remove('active');
@@ -336,26 +338,38 @@
             if (type === 'measurable') {
                 measurable.classList.add('active');
                 measurableSection.style.display = 'block';
-                targetSection.style.display = 'block';
+                alternativeSection.style.display = 'block';
+
                 // Auto-select first unit option
                 const firstRadio = document.querySelector('input[name="measurementUnit"]');
                 if (firstRadio) firstRadio.checked = true;
-                // Make target required
+
+                // Target is always visible and required
                 targetInput.required = true;
-                // Update helper text based on selected unit
                 updateTargetHelper();
+
+                // Re-enable alternative select
+                if (alternativeSelect) alternativeSelect.disabled = false;
             } else {
+                // Yes or No type
                 yesno.classList.add('active');
                 measurableSection.style.display = 'none';
-                targetSection.style.display = 'none';
+                alternativeSection.style.display = 'none';
+
                 // Uncheck all radio buttons
                 document.querySelectorAll('input[name="measurementUnit"]').forEach(radio => {
                     radio.checked = false;
                 });
-                // Remove required attribute
-                targetInput.required = false;
-                // Clear target value
-                targetInput.value = '';
+
+                // Target is still visible and required
+                targetInput.required = true;
+                targetHelper.textContent = 'Set your goal. e.g., 1 for completed, 2 for yes, etc.';
+
+                // Disable alternative select so it isn't submitted
+                if (alternativeSelect) {
+                    alternativeSelect.value = '';
+                    alternativeSelect.disabled = true;
+                }
             }
 
             document.getElementById('habitType').value = type;
@@ -365,8 +379,9 @@
         function updateTargetHelper() {
             const selectedUnit = document.querySelector('input[name="measurementUnit"]:checked');
             const helperText = document.getElementById('targetHelper');
+            const habitType = document.getElementById('habitType').value;
 
-            if (selectedUnit) {
+            if (habitType === 'measurable' && selectedUnit) {
                 const unitMap = {
                     'hours': 'Set your daily goal in hours. e.g., 2 hours',
                     'minutes': 'Set your daily goal in minutes. e.g., 30 minutes',
@@ -403,12 +418,15 @@
             document.getElementById('selectedColor').value = element.dataset.color;
         }
 
-        // Form submission
+        // Initialize form based on default type (yes or no)
         document.addEventListener('DOMContentLoaded', function () {
+            // Set initial state to "yes or no" (hide measurable, alternative)
+            selectType('yes or no');
+
             document.getElementById('habit-form').addEventListener('submit', function (e) {
                 // If the alternative dropdown is empty (None), disable it so it's not submitted
                 const altDropdown = document.getElementById('alternative');
-                if (altDropdown.value === '') {
+                if (altDropdown && altDropdown.value === '') {
                     altDropdown.disabled = true;
                 }
 

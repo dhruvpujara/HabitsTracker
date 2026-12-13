@@ -1,4 +1,4 @@
-const { Habbit1, Habbit2 } = require('../model/habbit');
+const HabbitSchema = require('../model/habbit');
 const HelperFunctions = require('./helperFunctions');
 
 const helperFunctions = new HelperFunctions()
@@ -10,16 +10,12 @@ class habitFunctions {
         let habit = null
 
         if (habit == null) {
-            habit = await Habbit1.findById(habitId)
-        }
-        if (habit == null) {
-            habit = await Habbit2.findById(habitId)
+            habit = await HabbitSchema.findById(habitId)
         }
 
         if (!habit) {
             return res.status(500).json({ message: "habit not found" });
         }
-
 
         return habit;
     }
@@ -28,20 +24,15 @@ class habitFunctions {
 
     findHabitByName = async (habitName, req, res) => {
         let habit = null
-        console.log(habitName)
 
         if (habit == null) {
-            habit = await Habbit1.findOne({ habitName })
-        }
-        if (habit == null) {
-            habit = await Habbit1.findOne({ habitName })
+            habit = await HabbitSchema.findOne({ habitName })
         }
 
         if (!habit) {
             return res.status(500).json({ message: "habit not found" });
         }
 
-        console.log(habit);
         return habit;
     }
 
@@ -51,51 +42,38 @@ class habitFunctions {
 
         let totalCompletionScore = 0;
         const today = await helperFunctions.getToday();
-
+        let Monday = await helperFunctions.getLastMonday();
+        let Sunday = await helperFunctions.getLastSunday();
+        let firstDayOfMonth = await helperFunctions.getFirstDateOfMonth()
+        let lastDayofMonth = await helperFunctions.getLastDayOfMonth();
 
         const habitFound = await this.findHabitFunction(habit)
 
         if (habitFound.habitType == "yes or no") {
 
+            const includesDayOrNot = async function (day) { // checkes if the date is included or not
+                if (habitFound.completedDates.includes(day)) {
+                    habitFound.isCompletedToday = true;
+                    totalCompletionScore += 100; // Fully completed = 100%
+                    await habitFound.save();
+                } else {
+                    habitFound.isCompletedToday = false;
+                    totalCompletionScore += 0; // Not completed = 0%
+                    await habitFound.save();
+                }
+            }
+
             switch (habitFound.frequency) {
                 case "daily":
-                    if (habitFound.completedDates.includes(today)) {
-                        habitFound.isCompletedToday = true;
-                        totalCompletionScore += 100; // Fully completed = 100%
-                        await habitFound.save();
-                    } else {
-                        habitFound.isCompletedToday = false;
-                        totalCompletionScore += 0; // Not completed = 0%
-                        await habitFound.save();
-                    }
+                    await includesDayOrNot(today);
                     break;
 
                 case "weekly":
-                    let Monday = await helperFunctions.getLastMonday()
-
-                    if (habitFound.completedDates.includes(Monday)) {
-                        habitFound.isCompletedToday = true;
-                        totalCompletionScore += 100; // Fully completed = 100%
-                        await habitFound.save();
-                    } else {
-                        habitFound.isCompletedToday = false;
-                        totalCompletionScore += 0; // Not completed = 0%
-                        await habitFound.save();
-                    }
+                    await includesDayOrNot(Monday);
                     break;
 
                 case "monthly":
-                    let firstDayOfMonth = await helperFunctions.getFirstDateOfMonth()
-
-                    if (habitFound.completedDates.includes(firstDayOfMonth)) {
-                        habitFound.isCompletedToday = true;
-                        totalCompletionScore += 100; // Fully completed = 100%
-                        await habitFound.save();
-                    } else {
-                        habitFound.isCompletedToday = false;
-                        totalCompletionScore += 0; // Not completed = 0%
-                        await habitFound.save();
-                    }
+                    await includesDayOrNot(firstDayOfMonth);
                     break;
             }
 
@@ -119,6 +97,85 @@ class habitFunctions {
         return totalCompletionScore;
     }
 
-}
+    trialfunction = async (habit) => {
+
+        let totalCompletionScore = 0;
+        let count = 0;
+        const today = await helperFunctions.getToday();
+        let Monday = await helperFunctions.getLastMonday();
+        let Sunday = await helperFunctions.getLastSunday();
+        let firstDayOfMonth = await helperFunctions.getFirstDateOfMonth()
+        let lastDayOfMonth = await helperFunctions.getLastDayOfMonth();
+
+        const habitFound = await this.findHabitFunction(habit);
+        const completedDates = habitFound.completedDates;
+
+        const includesDayOrNot = async function (day) { // checkes if the date is included or not
+            let result = null;
+            if (habitFound.completedDates.includes(day)) {
+                habitFound.isCompletedToday = true;
+                await habitFound.save();
+                result = true;
+            } else {
+                habitFound.isCompletedToday = false;
+                await habitFound.save();
+                result = false;
+            }
+            return result;
+        }
+
+        const countInRange = (completedDates, startKey, endKey) =>
+            completedDates.filter((d) => d >= startKey && d <= endKey).length;
+
+        switch (habitFound.frequency) {
+            case "daily":
+                await includesDayOrNot(today);
+                totalCompletionScore = await includesDayOrNot ? 100 : 0;
+                break;
+
+            case "weekly":
+
+                count = countInRange(completedDates, Monday, Sunday);
+
+                if (count >= habitFound.target) {
+                    habitFound.isCompletedToday = true;
+                    await habitFound.save();
+                    totalCompletionScore = 100;
+
+                } else if (await includesDayOrNot(today)) {
+                    totalCompletionScore = 100;
+                } else {
+                    habitFound.isCompletedToday = false;
+                    await habitFound.save();
+                    totalCompletionScore = 0;
+                }
+
+                break;
+
+            case "monthly":
+
+                count = countInRange(completedDates, firstDayOfMonth, lastDayOfMonth);
+
+                if (count >= habitFound.target) {
+                    habitFound.isCompletedToday = true;
+                    await habitFound.save();
+                    totalCompletionScore = 100;
+                } else if (await includesDayOrNot(today)) {
+                    totalCompletionScore = 100;
+                } else {
+                    habitFound.isCompletedToday = false;
+                    await habitFound.save();
+                    totalCompletionScore = 0;
+                }
+
+                break;
+        }
+
+        return totalCompletionScore;
+    }
+
+} // class ends here
+
+
 
 module.exports = habitFunctions;
